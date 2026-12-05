@@ -1,7 +1,9 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.forms import inlineformset_factory
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
-from .models import Comment, Blog, Category, CatalogItem
+from .models import Comment, Blog, Category, CatalogItem, Configuration
 
 class PoolForm(forms.Form):
     name = forms.CharField(
@@ -85,4 +87,66 @@ class CategoryForm(forms.ModelForm):
 class CatalogItemForm(forms.ModelForm):
     class Meta:
         model = CatalogItem
-        fields = ['category', 'name', 'short_description', 'full_description', 'price', 'image']
+        fields = ['category', 'name', 'short_description', 'full_description', 'price', 'stock', 'image']
+
+class ClientCreationForm(UserCreationForm):
+    class Meta:
+        model = User
+        fields = ('username', 'first_name', 'last_name', 'email')
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.is_staff = False
+        user.is_superuser = False
+        user.is_active = True
+        if commit:
+            user.save()
+        return user
+
+class ManagerCreationForm(UserCreationForm):
+    class Meta:
+        model = User
+        fields = ('username', 'first_name', 'last_name', 'email')
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.is_staff = True
+        user.is_superuser = False
+        user.is_active = True
+        if commit:
+            user.save()
+        return user
+
+class ConfigurationForm(forms.ModelForm):
+    class Meta:
+        model = Configuration
+        fields = ['name', 'price', 'stock', 'features']
+
+    def clean_name(self):
+        name = self.cleaned_data['name'].strip()
+        if len(name) < 2:
+            raise forms.ValidationError("Название должно содержать минимум 2 символа.")
+        return name
+
+    def clean_price(self):
+        price = self.cleaned_data['price']
+        if price is not None and price <= 0:
+            raise forms.ValidationError("Цена должна быть больше нуля.")
+        return price
+
+    def clean_stock(self):
+        stock = self.cleaned_data['stock']
+        if stock < 0:
+            raise forms.ValidationError("Количество не может быть отрицательным.")
+        return stock
+
+ConfigurationFormSet = inlineformset_factory(
+    CatalogItem,
+    Configuration,
+    fields=['name', 'price', 'stock', 'features'],
+    extra=1,
+    can_delete=True,
+    widgets={
+        'features': forms.Textarea(attrs={'rows': 4}),
+    }
+)

@@ -14,17 +14,26 @@
     </tr>
     {% for item in items %}
     <tr>
-        <td>{{ item.product.name }}</td>
-        <td>{{ item.product.price }} руб.</td>
-        <td>{{ item.quantity }}</td>
+        <td>{{ item.name }}</td>
+        <td>{{ item.price }} руб.</td>
+        <td>
+            <form method="post" action="{% url 'cart_update' item.key %}" class="quantity-form">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="qty-input" onchange="this.form.submit()">
+            </form>
+        </td>
         <td>{{ item.item_total }} руб.</td>
-        <td><a href="{% url 'cart_remove' item.product.id %}" class="btn-remove">Удалить</a></td>
+        <td>
+            <form method="post" action="{% url 'cart_remove' item.key %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-remove">Удалить</button>
+            </form>
+        </td>
     </tr>
     {% endfor %}
 </table>
 <p class="cart-total">Итого: {{ total }} руб.</p>
 <a href="{% url 'checkout' %}" class="btn-checkout">Оформить заказ</a>
-<div style="clear: both;"></div>
 {% else %}
 <div class="cart-empty">
     <p>Корзина пуста</p>

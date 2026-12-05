@@ -1,0 +1,24 @@
+{% extends "Auto_DjangoWeb_IvanovLev/layout.html" %}
+{% block title %}AutoStory | Панель администратора{% endblock %}
+{% block content %}
+<a href="{% url 'home' %}" class="btn-back">← На главную</a>
+<h2>Панель администратора</h2>
+<div class="dashboard-grid">
+    <a href="{% url 'admin_catalog' %}" class="dashboard-card">
+        <h3>Каталог</h3>
+        <p>Управление категориями и товарами</p>
+    </a>
+    <a href="{% url 'admin_news' %}" class="dashboard-card">
+        <h3>Новости</h3>
+        <p>Добавление и редактирование статей</p>
+    </a>
+    <a href="{% url 'admin_users' %}" class="dashboard-card">
+        <h3>Пользователи</h3>
+        <p>Клиенты и менеджеры</p>
+    </a>
+    <a href="{% url 'manager_orders' %}" class="dashboard-card">
+        <h3>Заказы</h3>
+        <p>Просмотр и обработка заказов</p>
+    </a>
+</div>
+{% endblock %}

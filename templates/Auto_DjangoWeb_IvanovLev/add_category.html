@@ -2,10 +2,11 @@
 {% load static %}
 {% block title %}AutoStory | Добавить категорию{% endblock %}
 {% block content %}
+<a href="{% url 'catalog' %}" class="btn-back">← Назад</a>
 <h2>Добавить категорию</h2>
-<form method="POST">
+<form method="POST" class="stack-form">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Сохранить</button>
+    <button type="submit" class="btn-cart">Сохранить</button>
 </form>
 {% endblock %}

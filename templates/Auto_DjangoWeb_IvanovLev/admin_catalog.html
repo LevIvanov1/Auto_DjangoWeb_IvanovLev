@@ -1,0 +1,54 @@
+{% extends "Auto_DjangoWeb_IvanovLev/layout.html" %}
+{% block title %}AutoStory | Каталог (админ){% endblock %}
+{% block content %}
+<a href="{% url 'admin_dashboard' %}" class="btn-back">← Назад</a>
+<h2>Управление каталогом</h2>
+
+<h3>Категории</h3>
+<a href="{% url 'add_category' %}" class="btn-add">+ Категория</a>
+<table class="orders-table">
+    <tr><th>ID</th><th>Название</th><th class="actions-col">Действия</th></tr>
+    {% for c in categories %}
+    <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.name }}</td>
+        <td class="actions-col">
+            <a href="{% url 'edit_category' c.id %}" class="btn-edit">Редактировать</a>
+            <form method="post" action="{% url 'delete_category' c.id %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-remove">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Товары</h3>
+<a href="{% url 'add_catalog_item' %}" class="btn-add">+ Товар</a>
+<table class="orders-table">
+    <tr><th>ID</th><th>Название</th><th>Категория</th><th>Цена</th><th>В наличии</th><th>Комплектации</th><th class="actions-col">Действия</th></tr>
+    {% for i in items %}
+    <tr>
+        <td>{{ i.id }}</td>
+        <td>{{ i.name }}</td>
+        <td>{{ i.category.name }}</td>
+        <td>{{ i.price }}</td>
+        <td>{{ i.stock }}</td>
+        <td>
+            {% if i.configurations.exists %}
+                <a href="{% url 'admin_configurations' i.id %}" class="btn-edit">Управление</a>
+            {% else %}
+                <a href="{% url 'admin_configurations' i.id %}" class="btn-edit">Добавить</a>
+            {% endif %}
+        </td>
+        <td class="actions-col">
+            <a href="{% url 'edit_catalog_item' i.id %}" class="btn-edit">Редактировать</a>
+            <form method="post" action="{% url 'delete_catalog_item' i.id %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-remove">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

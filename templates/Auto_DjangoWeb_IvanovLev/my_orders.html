@@ -7,8 +7,26 @@
 <div class="order-card">
     <p><strong>Заказ №{{ order.id }}</strong></p>
     <p>Дата: {{ order.created_at|date:"d.m.Y H:i" }}</p>
-    <p>Статус: {{ order.get_status_display }}</p>
+    <p>Статус: <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></p>
     <p>Сумма: {{ order.total_price }} руб.</p>
+
+    <p><strong>Товары:</strong></p>
+    <ul class="order-items">
+        {% for item in order.items.all %}
+            <li>
+                {{ item.product.name }}{% if item.configuration %} ({{ item.configuration.name }}){% endif %}
+                × {{ item.quantity }}
+                — {{ item.price }} руб.
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if order.status == 'new' %}
+        <form method="post" action="{% url 'cancel_order' order.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-remove">Отменить</button>
+        </form>
+    {% endif %}
 </div>
 {% empty %}
 <div class="cart-empty">

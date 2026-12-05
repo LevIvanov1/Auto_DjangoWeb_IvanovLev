@@ -58,8 +58,10 @@ class CatalogItem(models.Model):
     name = models.CharField(max_length=200, verbose_name="Название")
     short_description = models.TextField(verbose_name="Краткое описание")
     full_description = models.TextField(verbose_name="Полное описание")
+    stock = models.PositiveIntegerField(default=0, verbose_name="В наличии")
     price = models.DecimalField(max_digits=10, decimal_places=1, verbose_name="Цена", blank=True, null=True)
     image = models.FileField(upload_to='catalog/', verbose_name="Картинка", blank=True, null=True)
+    has_configurations = models.BooleanField(default=False, verbose_name="Есть комплектации")
 
     def __str__(self):
         return self.name
@@ -71,11 +73,10 @@ class CatalogItem(models.Model):
 class Order(models.Model):
     STATUS_CHOICES = [
         ('new', 'Новый'),
-        ('confirmed', 'Подтверждён'),
+        ('confirmed', 'В обработке'),
         ('cancelled', 'Отменён'),
         ('completed', 'Выполнен'),
     ]
-
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Пользователь")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new', verbose_name="Статус")
     total_price = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name="Итоговая стоимость")
@@ -89,12 +90,26 @@ class Order(models.Model):
         verbose_name_plural = "Заказы"
         ordering = ['-created_at']
 
+class Configuration(models.Model):
+    car = models.ForeignKey(CatalogItem, on_delete=models.CASCADE, related_name='configurations', verbose_name="Автомобиль")
+    name = models.CharField(max_length=100, verbose_name="Название комплектации")
+    price = models.DecimalField(max_digits=10, decimal_places=1, verbose_name="Цена")
+    stock = models.PositiveIntegerField(default=0, verbose_name="В наличии")
+    features = models.TextField(blank=True, verbose_name="Особенности (каждая с новой строки)")
+
+    def __str__(self):
+        return f"{self.car.name} — {self.name}"
+
+    class Meta:
+        verbose_name = "Комплектация"
+        verbose_name_plural = "Комплектации"
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items', verbose_name="Заказ")
     product = models.ForeignKey(CatalogItem, on_delete=models.CASCADE, verbose_name="Товар")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Цена на момент заказа")
     quantity = models.PositiveIntegerField(default=1, verbose_name="Количество")
+    configuration = models.ForeignKey(Configuration, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Комплектация")
 
     def __str__(self):
         return f"{self.product.name} x{self.quantity}"

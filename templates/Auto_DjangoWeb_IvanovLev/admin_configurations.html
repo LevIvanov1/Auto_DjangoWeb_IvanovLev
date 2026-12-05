@@ -1,0 +1,27 @@
+{% extends "Auto_DjangoWeb_IvanovLev/layout.html" %}
+{% block title %}AutoStory | Комплектации{% endblock %}
+{% block content %}
+<a href="{% url 'admin_catalog' %}" class="btn-back">← Назад</a>
+<h2>Комплектации: {{ item.name }}</h2>
+<a href="{% url 'add_configuration' item.id %}" class="btn-add">+ Добавить комплектацию</a>
+<table class="orders-table">
+    <tr><th>ID</th><th>Название</th><th>Цена</th><th>В наличии</th><th class="actions-col">Действия</th></tr>
+    {% for c in configs %}
+    <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.price }}</td>
+        <td>{{ c.stock }}</td>
+        <td class="actions-col">
+            <a href="{% url 'edit_configuration' c.id %}" class="btn-edit">Редактировать</a>
+            <form method="post" action="{% url 'delete_configuration' c.id %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-remove">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" style="text-align:center;">Комплектаций пока нет</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

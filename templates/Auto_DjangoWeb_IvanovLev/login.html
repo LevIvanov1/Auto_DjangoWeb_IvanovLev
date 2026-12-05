@@ -2,10 +2,11 @@
 {% load static %}
 {% block title %}AutoStory | {{ title }}{% endblock %}
 {% block content %}
+<a href="{% url 'home' %}" class="btn-back">← На главную</a>
 <h2>Авторизация</h2>
-<form method="POST">
+<form method="POST" class="stack-form">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">{{ title }}</button>
+    <button type="submit" class="btn-cart">{{ title }}</button>
 </form>
 {% endblock %}

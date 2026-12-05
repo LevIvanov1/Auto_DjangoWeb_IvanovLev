@@ -1,0 +1,52 @@
+{% extends "Auto_DjangoWeb_IvanovLev/layout.html" %}
+{% block title %}AutoStory | Пользователи (админ){% endblock %}
+{% block content %}
+<a href="{% url 'admin_dashboard' %}" class="btn-back">← Назад</a>
+<h2>Управление пользователями</h2>
+
+<h3>Клиенты</h3>
+<a href="{% url 'register_client' %}" class="btn-add">+ Зарегистрировать клиента</a>
+<table class="orders-table">
+    <tr><th>ID</th><th>Логин</th><th>Email</th><th class="actions-col">Действия</th></tr>
+    {% for u in clients %}
+    <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td class="actions-col">
+            <form method="post" action="{% url 'toggle_role' u.id %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-edit">Сделать менеджером</button>
+            </form>
+            <form method="post" action="{% url 'delete_user' u.id %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-remove">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Менеджеры</h3>
+<a href="{% url 'register_manager' %}" class="btn-add">+ Зарегистрировать менеджера</a>
+<table class="orders-table">
+    <tr><th>ID</th><th>Логин</th><th>Email</th><th class="actions-col">Действия</th></tr>
+    {% for u in managers %}
+    <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td class="actions-col">
+            <form method="post" action="{% url 'toggle_role' u.id %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-edit">Сделать клиентом</button>
+            </form>
+            <form method="post" action="{% url 'delete_user' u.id %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-remove">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

@@ -2,37 +2,60 @@
 {% load static %}
 {% block title %}AutoStory | Заказы{% endblock %}
 {% block content %}
+{% if user.is_superuser %}
+    <a href="{% url 'admin_dashboard' %}" class="btn-back">← Назад</a>
+{% endif %}
 <h2>Управление заказами</h2>
 <table class="orders-table">
-    <tr>
-        <th>ID</th>
-        <th>Дата</th>
-        <th>Пользователь</th>
-        <th>Сумма</th>
-        <th>Статус</th>
-        <th>Действие</th>
-    </tr>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Товар</th>
+            <th>Дата</th>
+            <th>Пользователь</th>
+            <th>Сумма</th>
+            <th>Статус</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
     {% for order in orders %}
-    <tr>
-        <td>{{ order.id }}</td>
-        <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
-        <td>{{ order.user.username }}</td>
-        <td>{{ order.total_price }} руб.</td>
-        <td>
-            <form method="post" action="{% url 'order_status' order.id %}" style="display: inline;">
-                {% csrf_token %}
-                <select name="status" class="status-select">
-                    <option value="new" {% if order.status == 'new' %}selected{% endif %}>Новый</option>
-                    <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Подтверждён</option>
-                    <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Отменён</option>
-                    <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>Выполнен</option>
-                </select>
-                <button type="submit" class="btn-save-status">Сохранить</button>
-            </form>
-        </td>
-    </tr>
+        <tr>
+            <td>{{ order.id }}</td>
+            <td>
+                {% for item in order.items.all %}
+                    {{ item.product.name }}{% if item.configuration %} ({{ item.configuration.name }}){% endif %} × {{ item.quantity }}{% if not forloop.last %};<br>{% endif %}
+                {% endfor %}
+            </td>
+            <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+            <td>{{ order.user.username }}</td>
+            <td>{{ order.total_price }} руб.</td>
+            <td>
+                <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+            </td>
+            <td>
+                {% if order.status == 'new' %}
+                    <form method="post" action="{% url 'order_status' order.id %}">
+                        {% csrf_token %}
+                        <button type="submit" name="status" value="confirmed" class="btn-edit">В обработку</button>
+                        <button type="submit" name="status" value="cancelled" class="btn-remove">Отменить</button>
+                    </form>
+                {% elif order.status == 'confirmed' %}
+                    <form method="post" action="{% url 'order_status' order.id %}">
+                        {% csrf_token %}
+                        <button type="submit" name="status" value="completed" class="btn-edit">Выполнен</button>
+                        <button type="submit" name="status" value="cancelled" class="btn-remove">Отменить</button>
+                    </form>
+                {% else %}
+                    <span class="status-final">—</span>
+                {% endif %}
+            </td>
+        </tr>
     {% empty %}
-    <tr><td colspan="6" style="text-align: center;">Заказов пока нет</td></tr>
+        <tr>
+            <td colspan="7" style="text-align: center;">Заказов пока нет</td>
+        </tr>
     {% endfor %}
+    </tbody>
 </table>
 {% endblock %}

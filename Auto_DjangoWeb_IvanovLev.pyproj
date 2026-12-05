@@ -74,6 +74,11 @@
     <Content Include="static\ВАЗ_2102.jpg" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\add_catalog_item.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\add_category.html" />
+    <Content Include="templates\Auto_DjangoWeb_IvanovLev\admin_catalog.html" />
+    <Content Include="templates\Auto_DjangoWeb_IvanovLev\admin_configurations.html" />
+    <Content Include="templates\Auto_DjangoWeb_IvanovLev\admin_dashboard.html" />
+    <Content Include="templates\Auto_DjangoWeb_IvanovLev\admin_news.html" />
+    <Content Include="templates\Auto_DjangoWeb_IvanovLev\admin_users.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\blog.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\blogpost.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\cart.html" />
@@ -81,11 +86,13 @@
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\catalog_item.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\category.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\contacts.html" />
+    <Content Include="templates\Auto_DjangoWeb_IvanovLev\edit_form.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\index.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\layout.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\links.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\login.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\manager_orders.html" />
+    <Content Include="templates\Auto_DjangoWeb_IvanovLev\manager_stock.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\my_orders.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\newpost.html" />
     <Content Include="templates\Auto_DjangoWeb_IvanovLev\pool.html" />

@@ -1,0 +1,11 @@
+{% extends "Auto_DjangoWeb_IvanovLev/layout.html" %}
+{% block title %}AutoStory | {{ title }}{% endblock %}
+{% block content %}
+<a href="javascript:history.back()" class="btn-back">← Назад</a>
+<h2>{{ title }}</h2>
+<form method="POST" enctype="multipart/form-data" class="stack-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn-cart">Сохранить</button>
+</form>
+{% endblock %}

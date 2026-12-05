@@ -1,0 +1,46 @@
+{% extends "Auto_DjangoWeb_IvanovLev/layout.html" %}
+{% block title %}AutoStory | Наличие{% endblock %}
+{% block content %}
+<a href="{% url 'manager_orders' %}" class="btn-back">← Назад</a>
+<h2>Наличие автомобилей</h2>
+
+<h3>Автомобили</h3>
+<table class="orders-table">
+    <tr><th>ID</th><th>Название</th><th>Категория</th><th class="actions-col">В наличии</th></tr>
+    {% for item in items %}
+    <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.name }}</td>
+        <td>{{ item.category.name }}</td>
+        <td class="actions-col">
+            <form method="post" action="{% url 'stock_update' item.id %}" class="inline-form">
+                {% csrf_token %}
+                <input type="number" name="stock" value="{{ item.stock }}" min="0" class="qty-input">
+                <button type="submit" class="btn-edit">Сохранить</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Комплектации</h3>
+<table class="orders-table">
+    <tr><th>ID</th><th>Комплектация</th><th>Автомобиль</th><th class="actions-col">В наличии</th></tr>
+    {% for c in configs %}
+    <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.car.name }}</td>
+        <td class="actions-col">
+            <form method="post" action="{% url 'stock_update_config' c.id %}" class="inline-form">
+                {% csrf_token %}
+                <input type="number" name="stock" value="{{ c.stock }}" min="0" class="qty-input">
+                <button type="submit" class="btn-edit">Сохранить</button>
+            </form>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" style="text-align:center;">Комплектаций пока нет</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
