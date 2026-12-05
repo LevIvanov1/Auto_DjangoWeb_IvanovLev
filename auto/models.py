@@ -4,11 +4,12 @@ from datetime import datetime
 from django.contrib import admin
 from django.contrib.auth.models import User
 
+
 class Blog(models.Model):
     title = models.CharField(max_length=100, verbose_name="Заголовок")
     description = models.TextField(verbose_name="Краткое содержание")
     content = models.TextField(verbose_name="Полное содержание")
-    posted = models.DateTimeField(default=datetime.now(), db_index=True, verbose_name="Опубликована")
+    posted = models.DateTimeField(default=datetime.now, db_index=True, verbose_name="Опубликована")
     author = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, verbose_name="Автор")
     image = models.FileField(default='temp.jpg', upload_to='', verbose_name="Путь к картинке")
 
@@ -23,9 +24,10 @@ class Blog(models.Model):
         verbose_name = "Статья блога"
         verbose_name_plural = "Статьи блога"
 
+
 class Comment(models.Model):
     text = models.TextField(verbose_name="Текст комментария")
-    date = models.DateTimeField(default=datetime.now(), verbose_name="Дата добавления")
+    date = models.DateTimeField(default=datetime.now, verbose_name="Дата добавления")
     author = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Автор")
     post = models.ForeignKey(Blog, on_delete=models.CASCADE, verbose_name="Статья")
 
@@ -36,6 +38,7 @@ class Comment(models.Model):
         ordering = ['-date']
         verbose_name = "Комментарий к статье"
         verbose_name_plural = "Комментарии к статьям"
+
 
 admin.site.register(Comment)
 admin.site.register(Blog)
@@ -70,6 +73,7 @@ class CatalogItem(models.Model):
         verbose_name = "Элемент каталога"
         verbose_name_plural = "Элементы каталога"
 
+
 class Order(models.Model):
     STATUS_CHOICES = [
         ('new', 'Новый'),
@@ -90,6 +94,7 @@ class Order(models.Model):
         verbose_name_plural = "Заказы"
         ordering = ['-created_at']
 
+
 class Configuration(models.Model):
     car = models.ForeignKey(CatalogItem, on_delete=models.CASCADE, related_name='configurations', verbose_name="Автомобиль")
     name = models.CharField(max_length=100, verbose_name="Название комплектации")
@@ -103,6 +108,7 @@ class Configuration(models.Model):
     class Meta:
         verbose_name = "Комплектация"
         verbose_name_plural = "Комплектации"
+
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items', verbose_name="Заказ")

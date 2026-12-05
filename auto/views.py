@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect, get_object_or_404, reverse
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.contrib import messages
@@ -6,35 +6,50 @@ from django.db.models import Min
 from datetime import datetime
 from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import Blog, Comment, Category, CatalogItem, Order, OrderItem, Configuration
-from .forms import PoolForm, CommentForm, BlogForm, CategoryForm, CatalogItemForm, ManagerCreationForm, ClientCreationForm, ConfigurationForm
+from .forms import (
+    PoolForm,
+    CommentForm,
+    BlogForm,
+    CategoryForm,
+    CatalogItemForm,
+    ManagerCreationForm,
+    ClientCreationForm,
+    ConfigurationForm,
+)
 
-
-# Функции = контроллеры
-
-def index(request):
-    return render(request, 'Auto_DjangoWeb_IvanovLev/index.html')
-
-def about(request):
-    return render(request, 'Auto_DjangoWeb_IvanovLev/about.html')
-
-def links(request):
-    return render(request, 'Auto_DjangoWeb_IvanovLev/links.html')
-
-def contact(request):
-    return render(request, 'Auto_DjangoWeb_IvanovLev/contacts.html')\
 
 def is_client(user):
     return user.is_authenticated and not user.is_staff and not user.is_superuser
 
+
 def is_manager(user):
     return user.is_staff
+
 
 def is_admin(user):
     return user.is_superuser
 
+
+def index(request):
+    return render(request, 'Auto_DjangoWeb_IvanovLev/index.html')
+
+
+def about(request):
+    return render(request, 'Auto_DjangoWeb_IvanovLev/about.html')
+
+
+def links(request):
+    return render(request, 'Auto_DjangoWeb_IvanovLev/links.html')
+
+
+def contact(request):
+    return render(request, 'Auto_DjangoWeb_IvanovLev/contacts.html')
+
+
 @user_passes_test(is_admin)
 def admin_dashboard(request):
     return render(request, 'Auto_DjangoWeb_IvanovLev/admin_dashboard.html')
+
 
 def pool(request):
     data = None
@@ -45,8 +60,9 @@ def pool(request):
             form = None
     else:
         form = PoolForm()
-    
+
     return render(request, 'Auto_DjangoWeb_IvanovLev/pool.html', {'form': form, 'data': data})
+
 
 def registration(request):
     if request.method == "POST":
@@ -62,8 +78,9 @@ def registration(request):
             return redirect('home')
     else:
         regform = UserCreationForm()
-    
+
     return render(request, 'Auto_DjangoWeb_IvanovLev/registration.html', {'regform': regform})
+
 
 def blog(request):
     posts = Blog.objects.all()
@@ -72,9 +89,10 @@ def blog(request):
         'posts': posts,
     })
 
+
 def blogpost(request, parametr):
-    post_1 = Blog.objects.get(id=parametr)
-    comments = Comment.objects.filter(post=parametr)
+    post_1 = get_object_or_404(Blog, id=parametr)
+    comments = Comment.objects.filter(post=post_1)
 
     if request.method == "POST":
         form = CommentForm(request.POST)
@@ -94,6 +112,8 @@ def blogpost(request, parametr):
         'form': form,
     })
 
+
+@user_passes_test(is_admin)
 def newpost(request):
     if request.method == "POST":
         blogform = BlogForm(request.POST, request.FILES)
@@ -105,8 +125,9 @@ def newpost(request):
             return redirect('blog')
     else:
         blogform = BlogForm()
-    
+
     return render(request, 'Auto_DjangoWeb_IvanovLev/newpost.html', {'blogform': blogform})
+
 
 def videopost(request):
     return render(request, 'Auto_DjangoWeb_IvanovLev/videopost.html', {'title': 'Видео'})
@@ -116,17 +137,21 @@ def catalog(request):
     categories = Category.objects.all()
     return render(request, 'Auto_DjangoWeb_IvanovLev/catalog.html', {'categories': categories})
 
+
 def category(request, category_id):
-    category_obj = Category.objects.get(id=category_id)
+    category_obj = get_object_or_404(Category, id=category_id)
     items = CatalogItem.objects.filter(category=category_obj).annotate(
         min_config_price=Min('configurations__price')
     )
     return render(request, 'Auto_DjangoWeb_IvanovLev/category.html', {'category': category_obj, 'items': items})
 
+
 def catalog_item(request, item_id):
-    item = CatalogItem.objects.get(id=item_id)
+    item = get_object_or_404(CatalogItem, id=item_id)
     return render(request, 'Auto_DjangoWeb_IvanovLev/catalog_item.html', {'item': item})
 
+
+@user_passes_test(is_admin)
 def add_category(request):
     if request.method == 'POST':
         form = CategoryForm(request.POST)
@@ -137,7 +162,8 @@ def add_category(request):
         form = CategoryForm()
     return render(request, 'Auto_DjangoWeb_IvanovLev/add_category.html', {'form': form})
 
-user_passes_test(is_admin)
+
+@user_passes_test(is_admin)
 def add_catalog_item(request):
     if request.method == 'POST':
         form = CatalogItemForm(request.POST, request.FILES)
@@ -147,6 +173,7 @@ def add_catalog_item(request):
     else:
         form = CatalogItemForm()
     return render(request, 'Auto_DjangoWeb_IvanovLev/add_catalog_item.html', {'form': form})
+
 
 @user_passes_test(is_client)
 def cart_view(request):
@@ -185,6 +212,7 @@ def cart_view(request):
                 })
     return render(request, 'Auto_DjangoWeb_IvanovLev/cart.html', {'items': items, 'total': total})
 
+
 @login_required
 def cart_add(request, product_id):
     if request.user.is_staff or request.user.is_superuser:
@@ -196,6 +224,7 @@ def cart_add(request, product_id):
         cart[str(product_id)] = current + 1
         request.session['cart'] = cart
     return redirect('cart')
+
 
 @login_required
 def cart_add_config(request, config_id):
@@ -212,6 +241,7 @@ def cart_add_config(request, config_id):
         request.session['cart'] = cart
     return redirect('cart')
 
+
 @user_passes_test(is_client)
 def cart_remove(request, key):
     cart = request.session.get('cart', {})
@@ -219,6 +249,7 @@ def cart_remove(request, key):
         del cart[key]
     request.session['cart'] = cart
     return redirect('cart')
+
 
 @user_passes_test(is_client)
 def cart_update(request, key):
@@ -242,12 +273,14 @@ def cart_update(request, key):
 
         if quantity > max_qty:
             quantity = max_qty
+            messages.warning(request, f"Максимальное доступное количество — {max_qty} шт.")
         if quantity <= 0:
             cart.pop(key, None)
         else:
             cart[key] = quantity
         request.session['cart'] = cart
     return redirect('cart')
+
 
 @user_passes_test(is_client)
 def checkout(request):
@@ -270,15 +303,24 @@ def checkout(request):
     for key, quantity in cart.items():
         if key.startswith('config_'):
             config = Configuration.objects.get(id=int(key.replace('config_', '')))
-            OrderItem.objects.create(order=order, product=config.car, configuration=config,
-                                     price=config.price, quantity=quantity)
+            OrderItem.objects.create(
+                order=order,
+                product=config.car,
+                configuration=config,
+                price=config.price,
+                quantity=quantity,
+            )
             total += config.price * quantity
             config.stock -= quantity
             config.save()
         else:
             product = CatalogItem.objects.get(id=int(key))
-            OrderItem.objects.create(order=order, product=product,
-                                     price=product.price, quantity=quantity)
+            OrderItem.objects.create(
+                order=order,
+                product=product,
+                price=product.price,
+                quantity=quantity,
+            )
             total += product.price * quantity
             product.stock -= quantity
             product.save()
@@ -286,6 +328,7 @@ def checkout(request):
     order.save()
     request.session['cart'] = {}
     return redirect('my_orders')
+
 
 @user_passes_test(is_client)
 def cancel_order(request, order_id):
@@ -302,10 +345,37 @@ def cancel_order(request, order_id):
         order.save()
     return redirect('my_orders')
 
+
+@user_passes_test(is_client)
+def edit_order(request, order_id):
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+    if order.status != 'new':
+        return redirect('my_orders')
+
+    cart = request.session.get('cart', {})
+    for item in order.items.all():
+        if item.configuration:
+            key = f"config_{item.configuration.id}"
+            cart[key] = cart.get(key, 0) + item.quantity
+            item.configuration.stock += item.quantity
+            item.configuration.save()
+        else:
+            pid = str(item.product.id)
+            cart[pid] = cart.get(pid, 0) + item.quantity
+            item.product.stock += item.quantity
+            item.product.save()
+    request.session['cart'] = cart
+
+    order.status = 'cancelled'
+    order.save()
+    return redirect('my_orders')
+
+
 @user_passes_test(is_client)
 def my_orders(request):
     orders = Order.objects.filter(user=request.user)
     return render(request, 'Auto_DjangoWeb_IvanovLev/my_orders.html', {'orders': orders})
+
 
 @user_passes_test(is_manager)
 def manager_orders(request):
@@ -317,8 +387,10 @@ def manager_orders(request):
         'completed': [],
     }
     return render(request, 'Auto_DjangoWeb_IvanovLev/manager_orders.html', {
-        'orders': orders, 'transitions': transitions,
+        'orders': orders,
+        'transitions': transitions,
     })
+
 
 @user_passes_test(is_manager)
 def order_status(request, order_id):
@@ -344,44 +416,16 @@ def order_status(request, order_id):
             order.save()
     return redirect('manager_orders')
 
-@user_passes_test(is_client)
-def cancel_order(request, order_id):
-    order = get_object_or_404(Order, id=order_id, user=request.user)
-    if order.status == 'new':
-        for item in order.items.all():
-            product = item.product
-            product.stock += item.quantity
-            product.save()
-        order.status = 'cancelled'
-        order.save()
-    return redirect('my_orders')
-
-@user_passes_test(is_client)
-def edit_order(request, order_id):
-    order = get_object_or_404(Order, id=order_id, user=request.user)
-    if order.status != 'new':
-        return redirect('my_orders')
-
-    cart = request.session.get('cart', {})
-    for item in order.items.all():
-        pid = str(item.product.id)
-        cart[pid] = cart.get(pid, 0) + item.quantity
-        product = item.product
-        product.stock += item.quantity
-        product.save()
-    request.session['cart'] = cart
-
-    order.status = 'cancelled'
-    order.save()
-    return redirect('my_orders')
 
 @user_passes_test(is_admin)
 def admin_catalog(request):
     categories = Category.objects.all()
     items = CatalogItem.objects.all()
     return render(request, 'Auto_DjangoWeb_IvanovLev/admin_catalog.html', {
-        'categories': categories, 'items': items,
+        'categories': categories,
+        'items': items,
     })
+
 
 @user_passes_test(is_admin)
 def toggle_role(request, user_id):
@@ -389,12 +433,10 @@ def toggle_role(request, user_id):
     if user.is_superuser:
         return redirect('admin_users')
     if request.method == 'POST':
-        if user.is_staff:
-            user.is_staff = False
-        else:
-            user.is_staff = True
+        user.is_staff = not user.is_staff
         user.save()
     return redirect('admin_users')
+
 
 @user_passes_test(is_admin)
 def edit_category(request, category_id):
@@ -407,8 +449,10 @@ def edit_category(request, category_id):
     else:
         form = CategoryForm(instance=category)
     return render(request, 'Auto_DjangoWeb_IvanovLev/edit_form.html', {
-        'form': form, 'title': 'Редактировать категорию',
+        'form': form,
+        'title': 'Редактировать категорию',
     })
+
 
 @user_passes_test(is_admin)
 def delete_category(request, category_id):
@@ -416,6 +460,7 @@ def delete_category(request, category_id):
     if request.method == 'POST':
         category.delete()
     return redirect('admin_catalog')
+
 
 @user_passes_test(is_admin)
 def edit_catalog_item(request, item_id):
@@ -428,8 +473,10 @@ def edit_catalog_item(request, item_id):
     else:
         form = CatalogItemForm(instance=item)
     return render(request, 'Auto_DjangoWeb_IvanovLev/edit_form.html', {
-        'form': form, 'title': 'Редактировать товар',
+        'form': form,
+        'title': 'Редактировать товар',
     })
+
 
 @user_passes_test(is_admin)
 def delete_catalog_item(request, item_id):
@@ -438,10 +485,12 @@ def delete_catalog_item(request, item_id):
         item.delete()
     return redirect('admin_catalog')
 
+
 @user_passes_test(is_admin)
 def admin_news(request):
     posts = Blog.objects.all()
     return render(request, 'Auto_DjangoWeb_IvanovLev/admin_news.html', {'posts': posts})
+
 
 @user_passes_test(is_admin)
 def edit_post(request, post_id):
@@ -454,8 +503,10 @@ def edit_post(request, post_id):
     else:
         form = BlogForm(instance=post)
     return render(request, 'Auto_DjangoWeb_IvanovLev/edit_form.html', {
-        'form': form, 'title': 'Редактировать статью',
+        'form': form,
+        'title': 'Редактировать статью',
     })
+
 
 @user_passes_test(is_admin)
 def delete_post(request, post_id):
@@ -464,13 +515,16 @@ def delete_post(request, post_id):
         post.delete()
     return redirect('admin_news')
 
+
 @user_passes_test(is_admin)
 def admin_users(request):
     clients = User.objects.filter(is_staff=False, is_superuser=False)
     managers = User.objects.filter(is_staff=True, is_superuser=False)
     return render(request, 'Auto_DjangoWeb_IvanovLev/admin_users.html', {
-        'clients': clients, 'managers': managers,
+        'clients': clients,
+        'managers': managers,
     })
+
 
 @user_passes_test(is_admin)
 def delete_user(request, user_id):
@@ -480,6 +534,7 @@ def delete_user(request, user_id):
     if request.method == 'POST':
         user.delete()
     return redirect('admin_users')
+
 
 @user_passes_test(is_admin)
 def register_manager(request):
@@ -491,7 +546,8 @@ def register_manager(request):
     else:
         form = ManagerCreationForm()
     return render(request, 'Auto_DjangoWeb_IvanovLev/edit_form.html', {
-        'form': form, 'title': 'Регистрация менеджера',
+        'form': form,
+        'title': 'Регистрация менеджера',
     })
 
 
@@ -500,8 +556,10 @@ def manager_stock(request):
     items = CatalogItem.objects.all()
     configs = Configuration.objects.all()
     return render(request, 'Auto_DjangoWeb_IvanovLev/manager_stock.html', {
-        'items': items, 'configs': configs,
+        'items': items,
+        'configs': configs,
     })
+
 
 @user_passes_test(is_manager)
 def stock_update(request, item_id):
@@ -514,6 +572,7 @@ def stock_update(request, item_id):
             pass
     return redirect('manager_stock')
 
+
 @user_passes_test(is_manager)
 def stock_update_config(request, config_id):
     config = get_object_or_404(Configuration, id=config_id)
@@ -525,6 +584,7 @@ def stock_update_config(request, config_id):
             pass
     return redirect('manager_stock')
 
+
 @user_passes_test(is_admin)
 def register_client(request):
     if request.method == 'POST':
@@ -535,16 +595,20 @@ def register_client(request):
     else:
         form = ClientCreationForm()
     return render(request, 'Auto_DjangoWeb_IvanovLev/edit_form.html', {
-        'form': form, 'title': 'Регистрация клиента',
+        'form': form,
+        'title': 'Регистрация клиента',
     })
+
 
 @user_passes_test(is_admin)
 def admin_configurations(request, item_id):
     item = get_object_or_404(CatalogItem, id=item_id)
     configs = item.configurations.all()
     return render(request, 'Auto_DjangoWeb_IvanovLev/admin_configurations.html', {
-        'item': item, 'configs': configs,
+        'item': item,
+        'configs': configs,
     })
+
 
 @user_passes_test(is_admin)
 def add_configuration(request, item_id):
@@ -561,8 +625,10 @@ def add_configuration(request, item_id):
     else:
         form = ConfigurationForm()
     return render(request, 'Auto_DjangoWeb_IvanovLev/edit_form.html', {
-        'form': form, 'title': f'Добавить комплектацию для {item.name}'
+        'form': form,
+        'title': f'Добавить комплектацию для {item.name}',
     })
+
 
 @user_passes_test(is_admin)
 def edit_configuration(request, config_id):
@@ -575,7 +641,8 @@ def edit_configuration(request, config_id):
     else:
         form = ConfigurationForm(instance=config)
     return render(request, 'Auto_DjangoWeb_IvanovLev/edit_form.html', {
-        'form': form, 'title': f'Редактировать комплектацию: {config.name}'
+        'form': form,
+        'title': f'Редактировать комплектацию: {config.name}',
     })
 
 
